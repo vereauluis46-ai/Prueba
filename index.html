@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Little Oklahoma — Visualizador Solar</title>
+<meta name="description" content="Herramientas solares para viveristas de cactus. Posición solar, sombras y luz fotosintética.">
+
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/layout.css">
+</head>
+<body>
+
+<!-- OVERLAY MOBILE -->
+<div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+<!-- ── SIDEBAR ── -->
+<aside id="sidebar" class="sidebar">
+
+  <div class="sidebar__header">
+    <div class="sidebar__logo-mark">
+      <div class="sidebar__sun"></div>
+      <span class="sidebar__brand">Little Oklahoma</span>
+    </div>
+    <p class="sidebar__tagline">Visualizador solar para viveros de cactus</p>
+  </div>
+
+  <nav class="sidebar__nav">
+
+    <div class="nav-group">
+      <div class="nav-group__title">Herramientas solares</div>
+
+      <button class="nav-item" data-nav="sombras">
+        <span class="nav-item__icon">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="7" cy="7" r="3"/>
+            <line x1="7" y1="1" x2="7" y2="2.5"/>
+            <line x1="7" y1="11.5" x2="7" y2="13"/>
+            <line x1="1" y1="7" x2="2.5" y2="7"/>
+            <line x1="11.5" y1="7" x2="13" y2="7"/>
+            <line x1="2.9" y1="2.9" x2="3.9" y2="3.9"/>
+            <line x1="10.1" y1="10.1" x2="11.1" y2="11.1"/>
+            <line x1="11.1" y1="2.9" x2="10.1" y2="3.9"/>
+            <line x1="3.9" y1="10.1" x2="2.9" y2="11.1"/>
+          </svg>
+        </span>
+        <span class="nav-item__label">Sombras</span>
+      </button>
+
+      <button class="nav-item" data-nav="ppfd">
+        <span class="nav-item__icon">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5">
+            <polyline points="1,11 4,7 7,9 10,4 13,5"/>
+            <line x1="1" y1="13" x2="13" y2="13"/>
+          </svg>
+        </span>
+        <span class="nav-item__label">Luz & PPFD</span>
+        <span class="nav-item__badge">NASA</span>
+      </button>
+
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group__title">Mi colección</div>
+
+      <button class="nav-item" data-nav="inventario">
+        <span class="nav-item__icon">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect x="1" y="3" width="12" height="9" rx="1"/>
+            <line x1="1" y1="6" x2="13" y2="6"/>
+            <line x1="5" y1="1" x2="5" y2="3"/>
+            <line x1="9" y1="1" x2="9" y2="3"/>
+          </svg>
+        </span>
+        <span class="nav-item__label">Inventario</span>
+        <span class="nav-item__badge" id="inv-count" style="display:none;">0</span>
+      </button>
+
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group__title">Configuración</div>
+
+      <button class="nav-item" data-nav="config">
+        <span class="nav-item__icon">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="7" cy="7" r="2"/>
+            <path d="M7 1v1.5M7 11.5V13M1 7h1.5M11.5 7H13M2.9 2.9l1 1M10.1 10.1l1 1M11.1 2.9l-1 1M3.9 10.1l-1 1"/>
+          </svg>
+        </span>
+        <span class="nav-item__label">Mi vivero</span>
+      </button>
+
+    </div>
+
+  </nav>
+
+  <div class="sidebar__footer">
+    Datos NASA POWER 2022–2025<br>
+    Lambayeque, Perú · Lat -6.760 · Lon -79.850
+  </div>
+
+</aside>
+
+<!-- ── MAIN ── -->
+<div class="main">
+
+  <!-- Topbar mobile -->
+  <div class="topbar">
+    <span class="topbar__brand">Little Oklahoma</span>
+    <button id="sidebar-toggle" class="topbar__toggle" aria-label="Menú">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+
+  <!-- Page header dinámico -->
+  <div class="page-header">
+    <div class="page-header__eyebrow" id="page-eyebrow">Posición solar</div>
+    <h1 class="page-header__title" id="page-title">Sombras del vivero</h1>
+    <p class="page-header__desc" id="page-desc">
+      Orientación de cada pared respecto al sol, hora a hora y mes a mes.
+    </p>
+  </div>
+
+  <!-- Contenido de secciones -->
+  <div class="page-content">
+
+    <!-- ══ SECCIÓN: SOMBRAS ══ -->
+    <section id="sec-sombras" class="section">
+      <div class="card mb-16">
+        <div class="card-title">Controles</div>
+        <div class="slider-row">
+          <span class="slider-row__label">Mes</span>
+          <input type="range" id="s-month" min="0" max="11" value="3" step="1">
+          <span class="slider-row__value c-sun" id="s-month-val">Abr</span>
+        </div>
+        <div class="slider-row">
+          <span class="slider-row__label">Hora</span>
+          <input type="range" id="s-hour" min="5" max="19" value="12" step="0.25">
+          <span class="slider-row__value" id="s-hour-val">12:00</span>
+        </div>
+      </div>
+
+      <div class="stats-grid mb-16" id="s-stats">
+        <!-- Generado por JS -->
+      </div>
+
+      <div class="card mb-16">
+        <div class="card-title">Vista superior — orientación y sol</div>
+        <div style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;">
+          <canvas id="s-canvas" width="260" height="260" style="flex-shrink:0;border-radius:6px;"></canvas>
+          <div style="flex:1;min-width:180px;">
+            <div class="label-sm mb-12" style="color:var(--sun);">Estado por pared</div>
+            <div id="s-walls"></div>
+            <p style="font-size:11px;color:var(--tx-3);margin-top:14px;line-height:1.6;">
+              El cuadrado interior es tu vivero. El punto naranja indica desde dónde llega el sol ahora mismo.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mb-16">
+        <div class="card-title">Línea de tiempo del día — 15 min</div>
+        <div id="s-timeline"></div>
+        <div class="legend">
+          <div class="legend__item"><div class="legend__dot ws-strong"></div>Sol fuerte</div>
+          <div class="legend__item"><div class="legend__dot ws-moderate"></div>Moderado</div>
+          <div class="legend__item"><div class="legend__dot ws-low"></div>Sol bajo</div>
+          <div class="legend__item"><div class="legend__dot ws-shadow"></div>Sombra</div>
+          <div class="legend__item"><div class="legend__dot ws-night"></div>Noche</div>
+        </div>
+      </div>
+
+      <div class="note" id="s-note"></div>
+    </section>
+
+    <!-- ══ SECCIÓN: PPFD ══ -->
+    <section id="sec-ppfd" class="section">
+      <div class="card mb-16">
+        <div class="card-title">Parámetros</div>
+        <div class="input-grid">
+          <div class="field">
+            <label class="field__label">Bloqueo del raschel (%)</label>
+            <input type="number" id="l-raschel" value="65" min="10" max="95" step="5">
+            <span class="field__hint">Raschel 65% bloquea el 65%, deja pasar el 35%</span>
+          </div>
+          <div class="field">
+            <label class="field__label">Tipo de cactus</label>
+            <select id="l-type">
+              <option value="collection">Colección — 200 a 600 μmol/m²/s</option>
+              <option value="highlight">Alta luz — 400 a 900 μmol/m²/s</option>
+              <option value="variegated">Variegados injertados — 80 a 300 μmol/m²/s</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="tabs mb-16" id="ppfd-tabs">
+        <button class="tab active" data-tab="hora">PPFD hora a hora</button>
+        <button class="tab" data-tab="dli">DLI mensual</button>
+        <button class="tab" data-tab="anios">Comparar años</button>
+      </div>
+
+      <div class="stats-grid mb-16" id="l-stats"></div>
+      <div class="month-sel" id="l-months"></div>
+      <div id="l-content"></div>
+      <div class="note" id="l-note"></div>
+    </section>
+
+    <!-- ══ SECCIÓN: INVENTARIO ══ -->
+    <section id="sec-inventario" class="section">
+      <div class="card" style="text-align:center;padding:48px 24px;">
+        <div style="font-size:32px;margin-bottom:16px;opacity:0.3;">🌵</div>
+        <div class="label-sm mb-8" style="color:var(--tx-3);">Próximamente</div>
+        <p style="color:var(--tx-2);font-size:13px;line-height:1.6;max-width:320px;margin:0 auto;">
+          Registro de cactus, semillas e injertos. Esta sección se construirá en la próxima sesión.
+        </p>
+      </div>
+    </section>
+
+    <!-- ══ SECCIÓN: CONFIG ══ -->
+    <section id="sec-config" class="section">
+      <div class="card mb-16">
+        <div class="card-title">Ubicación</div>
+        <div class="input-grid">
+          <div class="field">
+            <label class="field__label">Latitud</label>
+            <input type="number" id="c-lat" value="-6.76012" step="0.00001">
+            <span class="field__hint">Negativo = hemisferio sur</span>
+          </div>
+          <div class="field">
+            <label class="field__label">Longitud</label>
+            <input type="number" id="c-lon" value="-79.85038" step="0.00001">
+            <span class="field__hint">Negativo = oeste del meridiano de Greenwich</span>
+          </div>
+        </div>
+        <div class="note" style="margin-top:12px;">
+          La trayectoria del sol se recalcula con tu latitud y longitud. Los datos PPFD son actualmente específicos de Lambayeque, Perú.
+        </div>
+      </div>
+
+      <div class="card mb-16">
+        <div class="card-title">Borde del techo</div>
+        <div class="input-grid">
+          <div class="field">
+            <label class="field__label">Altura del borde (cm)</label>
+            <input type="number" id="c-par-h" value="50" step="5" min="0">
+            <span class="field__hint">El muro o baranda al borde de tu azotea. Cuando el sol está bajo bloquea la luz lateral.</span>
+          </div>
+          <div class="field">
+            <label class="field__label">Distancia al vivero (cm)</label>
+            <input type="number" id="c-par-d" value="120" step="10" min="20">
+            <span class="field__hint">Distancia desde el borde del techo hasta el centro del vivero.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mb-16">
+        <div class="card-title">Paredes del vivero</div>
+        <p style="font-size:12px;color:var(--tx-2);margin-bottom:18px;line-height:1.6;">
+          Mide el azimut con brújula apuntando hacia afuera de cada pared.
+          0° = Norte · 90° = Este · 180° = Sur · 270° = Oeste.
+        </p>
+        <div id="c-walls-form"></div>
+      </div>
+
+      <button class="btn btn--primary" onclick="ConfigUI.apply()">Aplicar configuración</button>
+    </section>
+
+  </div><!-- /page-content -->
+</div><!-- /main -->
+
+<!-- Scripts — orden importa -->
+<script src="data/nasa.js"></script>
+<script src="js/solar.js"></script>
+<script src="js/config.js"></script>
+<script src="js/sombras.js"></script>
+<script src="js/ppfd.js"></script>
+<script src="js/inventario.js"></script>
+<script src="js/configui.js"></script>
+<script src="js/app.js"></script>
+
+</body>
+</html>
